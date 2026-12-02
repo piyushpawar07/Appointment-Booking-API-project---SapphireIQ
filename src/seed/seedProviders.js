@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 
 dotenv.config();
@@ -32,9 +33,13 @@ const seedProviders = async () => {
         ];
 
         for (const provider of providers) {
+            provider.password = await bcrypt.hash(provider.password, 10);
+
+            // $set (not $setOnInsert) so re-running also fixes providers
+            // that were seeded earlier with a plain-text password
             await User.findOneAndUpdate(
                 { email: provider.email },
-                { $setOnInsert: provider },
+                { $set: provider },
                 { upsert: true, new: true }
             );
         }
