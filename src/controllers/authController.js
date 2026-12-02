@@ -21,7 +21,6 @@ const authRegister = async (req, res)=> {
         name,
         email,
         password: hashedPassword
-        // role is not taken from the body: new accounts are always 'user'
     });
 
     const token = jwt.sign({
@@ -34,7 +33,6 @@ const authRegister = async (req, res)=> {
 
     return res.status(201).json({
          message: "User registered successfully", 
-         token,
          user: { id: newUser._id, name: newUser.name, email: newUser.email, role: newUser.role },
     });
 }
@@ -48,7 +46,6 @@ const  authLogin = async (req, res) => {
         });
     }
 
-    // password has select:false in the schema, so request it explicitly
     const user = await userModel.findOne({email}).select('+password');
 
     if(!user || !(await bcrypt.compare(password, user.password))){
@@ -77,7 +74,7 @@ const authLogout = async (req, res) => {
     return res.status(200).json({ message: "User logged out successfully" });
 }
 
-// req.user is set by the authenticate middleware
+
 const authMe = async (req, res) => {
     return res.status(200).json({ user: req.user });
 }

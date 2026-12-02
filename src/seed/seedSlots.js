@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 
-import User from '../models/User.js';
-import Slot from '../models/Slot.js';
+import User from '../models/userModel.js';
+import Slot from '../models/slotModel.js';
 
 dotenv.config();
 
