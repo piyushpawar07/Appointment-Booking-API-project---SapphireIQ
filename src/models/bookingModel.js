@@ -8,12 +8,15 @@ const bookingSchema = mongoose.Schema({
     },
     slot:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:'Slot', 
-        required:true
+        ref:'Slot',
+        required:true,
+        unique:true
     },
     status:{
         type:String,
         required:true,
+        enum:['confirmed'],
+        default:'confirmed'
     }
 },{timestamps:true});
 
