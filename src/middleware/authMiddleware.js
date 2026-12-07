@@ -1,25 +1,28 @@
 import jwt from 'jsonwebtoken';
 import userModel from '../models/userModel.js';
+import AppError from '../utils/AppError.js';
 
 const authenticate = async (req, res, next) => {
     const token = req.headers.authorization?.split(' ')[1] || req.cookies.token;
 
     if (!token) {
-        return res.status(401).json({ message: 'No token provided' });
+        throw new AppError('No token provided', 401);
     }
 
+    let decoded;
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = await userModel.findById(decoded.id);
-
-        if (!req.user) {
-            return res.status(401).json({ message: 'User not found' });
-        }
-
-        next();
-    } catch (error) {
-        return res.status(401).json({ message: 'Invalid or expired token' });
+        decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+        throw new AppError('Invalid or expired token', 401);
     }
+
+    req.user = await userModel.findById(decoded.id);
+
+    if (!req.user) {
+        throw new AppError('User not found', 401);
+    }
+
+    next();
 };
 
 export default authenticate;

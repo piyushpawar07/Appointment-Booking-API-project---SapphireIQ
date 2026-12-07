@@ -1,3 +1,5 @@
+import AppError from '../utils/AppError.js';
+
 const validate = (schemas) => (req, res, next) => {
     const errors = [];
 
@@ -26,7 +28,7 @@ const validate = (schemas) => (req, res, next) => {
     }
 
     if (errors.length) {
-        return res.status(400).json({ message: 'Validation failed', errors });
+        return next(new AppError('Validation failed', 400, errors));
     }
 
     next();
